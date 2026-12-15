@@ -332,8 +332,8 @@ app.put("/api/users/:id", auth, userManagementOnly, wrap(async (req, res) => {
     if (targetUser.kabupaten !== req.user.kabupaten) {
       throw fail(403, "Anda tidak dapat mengubah pengguna di luar wilayah kabupaten Anda");
     }
-    // Admin Wilayah cannot promote to superadmin or admin
-    role = "user";
+    // Admin Wilayah can edit themselves (keep role) or staff (force role = user)
+    role = targetId === req.user.id ? targetUser.role : "user";
     provinsi = req.user.provinsi;
     kabupaten = req.user.kabupaten;
   }

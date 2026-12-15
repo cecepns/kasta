@@ -203,10 +203,9 @@ export default function Users() {
         loading={list.loading}
         columns={columns}
         actions={(u) => {
-          // Cannot edit/delete self from list
-          if (u.id === currentUser?.id) return null;
-          // Non-superadmin can only edit/delete staff (user) in their own kabupaten
-          if (!isSuperAdmin && (u.role !== "user" || u.kabupaten !== currentUser?.kabupaten)) return null;
+          const isSelf = u.id === currentUser?.id;
+          // Non-superadmin can only edit self or staff (user) in their own kabupaten
+          if (!isSelf && !isSuperAdmin && (u.role !== "user" || u.kabupaten !== currentUser?.kabupaten)) return null;
 
           return (
             <div className="flex justify-end gap-1">
@@ -218,14 +217,16 @@ export default function Users() {
               >
                 <Pencil size={16} />
               </button>
-              <button
-                className="btn-ghost px-2 py-1 text-red-600"
-                onClick={() => remove(u)}
-                aria-label="Hapus"
-                title="Hapus pengguna"
-              >
-                <Trash2 size={16} />
-              </button>
+              {!isSelf && (
+                <button
+                  className="btn-ghost px-2 py-1 text-red-600"
+                  onClick={() => remove(u)}
+                  aria-label="Hapus"
+                  title="Hapus pengguna"
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
             </div>
           );
         }}
@@ -282,7 +283,7 @@ export default function Users() {
                     kabupaten: newRole === "superadmin" ? "" : form.kabupaten,
                   });
                 }}
-                disabled={!isSuperAdmin}
+                disabled={!isSuperAdmin || form.id === currentUser?.id}
               >
                 {isSuperAdmin && (
                   <option value="superadmin">Administrator Pusat (Akses Seluruh Wilayah)</option>
